@@ -1,0 +1,39 @@
+name: Build Android APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Test delay buffer
+        run: |
+          mkdir -p /tmp/audio-sync-test
+          javac -d /tmp/audio-sync-test app/src/main/java/be/wrenchcode/audiosync/DelayBuffer.java tests/DelayBufferTest.java
+          java -cp /tmp/audio-sync-test DelayBufferTest
+      - name: Compile debug APK
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Prepare downloadable APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Wrenchcode_AudioSync_v0_01.apk
+          (cd dist && sha256sum Wrenchcode_AudioSync_v0_01.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wrenchcode-AudioSync-APK
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
