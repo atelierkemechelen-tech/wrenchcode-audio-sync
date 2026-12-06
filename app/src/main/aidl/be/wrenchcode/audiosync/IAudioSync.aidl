@@ -1,9 +1,9 @@
 package be.wrenchcode.audiosync;
 interface IAudioSync {
- String start(int uid, int delayMs);
- void stop();
- void setDelay(int delayMs);
- String status();
- void heartbeat();
+ String start(int uid, int delayMs) = 0;
+ void stop() = 1;
+ void setDelay(int delayMs) = 2;
+ String status() = 3;
+ void heartbeat() = 4;
  void destroy() = 16777114;
 }
